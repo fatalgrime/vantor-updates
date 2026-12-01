@@ -280,7 +280,7 @@ button:focus-visible {
 }
 .site-announcements {
   width: 100%;
-  margin: 14px auto 0;
+  margin: 14px auto clamp(-28px, -2.3vw, -18px);
 }
 .site-announcements:not(:has(li)) {
   display: none;
