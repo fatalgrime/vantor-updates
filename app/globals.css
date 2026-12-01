@@ -932,6 +932,47 @@ h1 {
 .policy-page section {
   margin-top: 24px;
 }
+.sitemap-page {
+  max-width: 860px;
+}
+.sitemap-page section > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.sitemap-links,
+.sitemap-companies {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sitemap-links li,
+.sitemap-companies > li {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+.sitemap-companies > li > ul {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 10px 0 0 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.sitemap-page .sitemap-links a,
+.sitemap-page .sitemap-companies a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.sitemap-page .sitemap-links a:hover,
+.sitemap-page .sitemap-companies a:hover {
+  color: var(--navy);
+  text-decoration: underline;
+}
 .policy-page h2 {
   margin: 0 0 7px;
   font-size: 18px;
