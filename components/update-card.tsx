@@ -65,9 +65,11 @@ export function Badge({ category }: { category: string }) {
 export function UpdateCard({
   entry,
   company,
+  isNew = false,
 }: {
   entry: UpdateCardEntry;
   company: Company;
+  isNew?: boolean;
 }) {
   return (
     <article className="update-card">
@@ -77,6 +79,11 @@ export function UpdateCard({
           <span>{company.name}</span>
         </Link>
         <span className="card-version">
+          {isNew && (
+            <span className="new-update-label">
+              New<span className="sr-only"> since your last visit</span>
+            </span>
+          )}
           {entry.pinned && (
             <PushPinOutlined
               sx={{ fontSize: 14 }}

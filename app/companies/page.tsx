@@ -14,7 +14,7 @@ const publicationDate = new Intl.DateTimeFormat("en-US", {
 
 export default function Companies() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="directory" />}>
       <CompanyDirectory />
     </Suspense>
   );

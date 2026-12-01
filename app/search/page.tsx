@@ -20,7 +20,7 @@ export default function SearchPage({
   searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="search" />}>
       <SearchResults searchParams={searchParams} />
     </Suspense>
   );

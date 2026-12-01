@@ -1,5 +1,11 @@
 "use client";
-import { useDeferredValue, useMemo, useState, type CSSProperties } from "react";
+import {
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+} from "react";
 import { SiteLink as Link } from "@/components/site-link";
 import { Button, TextField, InputAdornment, MenuItem } from "@mui/material";
 import {
@@ -26,6 +32,9 @@ function publicationLabel(entry: FeedEntry) {
       })
     : "";
 }
+const lastVisitKey = "vantor-updates-last-visit";
+const sessionVisitKey = "vantor-updates-session-baseline";
+
 export function Feed({
   companies,
   entries,
@@ -42,7 +51,35 @@ export function Feed({
   const [category, setCategory] = useState("all");
   const [period, setPeriod] = useState("all");
   const [limit, setLimit] = useState(6);
+  const [lastVisit, setLastVisit] = useState<number | null>(null);
   const query = useDeferredValue(q.trim().toLowerCase());
+  useEffect(() => {
+    try {
+      const sessionVisit = sessionStorage.getItem(sessionVisitKey);
+      const savedVisit = sessionVisit ?? localStorage.getItem(lastVisitKey);
+      const parsedVisit = savedVisit ? Number(savedVisit) : 0;
+      const previousVisit =
+        Number.isFinite(parsedVisit) && parsedVisit > 0 ? parsedVisit : null;
+      if (sessionVisit === null)
+        sessionStorage.setItem(
+          sessionVisitKey,
+          String(previousVisit ?? Date.now()),
+        );
+      setLastVisit(previousVisit);
+    } catch {
+      setLastVisit(null);
+    }
+
+    function recordVisit() {
+      try {
+        localStorage.setItem(lastVisitKey, String(Date.now()));
+      } catch {
+        // Recent-update labels are optional when browser storage is unavailable.
+      }
+    }
+    window.addEventListener("pagehide", recordVisit);
+    return () => window.removeEventListener("pagehide", recordVisit);
+  }, []);
   const searchable = useMemo(
     () =>
       entries.map((entry) => ({
@@ -281,7 +318,12 @@ export function Feed({
               {filtered.slice(0, limit).map((e) => {
                 const c = companies.find((c) => c.id === e.companyId);
                 return c ? (
-                  <UpdateCard key={e.id} entry={e} company={c} />
+                  <UpdateCard
+                    key={e.id}
+                    entry={e}
+                    company={c}
+                    isNew={lastVisit !== null && publicationTime(e) > lastVisit}
+                  />
                 ) : null;
               })}
             </div>

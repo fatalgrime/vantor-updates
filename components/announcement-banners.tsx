@@ -43,6 +43,7 @@ const icons = {
 export function AnnouncementBanners({ items }: { items: Banner[] }) {
   const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [dismissed, setDismissed] = useState<Record<string, string>>({});
+  const [dismissalsLoaded, setDismissalsLoaded] = useState(false);
 
   useEffect(() => {
     function readDismissals() {
@@ -61,6 +62,7 @@ export function AnnouncementBanners({ items }: { items: Banner[] }) {
       } catch {
         // The visitor can still dismiss announcements for this visit.
       }
+      setDismissalsLoaded(true);
     }
     readDismissals();
     window.addEventListener("storage", readDismissals);
@@ -87,7 +89,7 @@ export function AnnouncementBanners({ items }: { items: Banner[] }) {
               component="li"
               in={!item.dismissible || dismissed[key] !== version}
               unmountOnExit
-              timeout={reduceMotion ? 0 : 180}
+              timeout={reduceMotion || !dismissalsLoaded ? 0 : 180}
             >
               <div className={`announcement-banner announcement-${type}`}>
                 <span className="announcement-symbol">
