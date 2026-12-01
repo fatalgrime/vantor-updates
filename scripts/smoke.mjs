@@ -26,9 +26,14 @@ for (const path of paths) {
   const response = await fetch(origin + path, { redirect: "manual" });
   assert.equal(response.status, 200, path);
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(response.headers.get("x-frame-options"), "DENY");
+  assert.match(
+    response.headers.get("permissions-policy") ?? "",
+    /camera=\(\)/,
+  );
   assert.match(
     response.headers.get("content-security-policy") ?? "",
-    /frame-ancestors 'none'/,
+    /default-src 'self';.*frame-ancestors 'none'/,
   );
   const body = await response.text();
   if (path === "/login" || path === "/settings")
@@ -57,6 +62,7 @@ for (const path of paths) {
     const title = path === "/terms" ? "Terms of Service" : "Privacy Policy";
     assert.ok(body.includes(`<h1>${title}</h1>`));
     assert.ok(body.includes('href="mailto:updateshelp@vantor.one"'));
+    assert.ok(body.includes("Security"));
   }
   if (path === "/companies") {
     assert.match(body, /href="\/companies\/harvesta">View changelog/);

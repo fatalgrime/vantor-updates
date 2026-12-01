@@ -918,6 +918,47 @@ h1 {
   font-size: 12px;
   padding: 5px 8px;
 }
+.cookie-notice {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(680px, calc(100% - 32px));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--muted);
+  box-shadow: 0 8px 28px #14233d26;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.cookie-notice p {
+  margin: 0;
+}
+.cookie-notice a {
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cookie-notice button {
+  flex: none;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.cookie-notice button:hover {
+  border-color: var(--navy);
+}
 .policy-page {
   max-width: 860px;
   padding-block: clamp(28px, 5vw, 48px) 48px;
@@ -1739,6 +1780,9 @@ h1 {
   margin: 0;
 }
 @media (max-width: 520px) {
+  .cookie-notice {
+    align-items: flex-start;
+  }
   .announcement-link-fields {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1748,6 +1792,15 @@ h1 {
   .session-item > .MuiButton-root {
     grid-column: 2;
     justify-self: start;
+  }
+}
+@media (max-width: 440px) {
+  .cookie-notice {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cookie-notice button {
+    align-self: flex-end;
   }
 }
 .admin-tools {

@@ -10,6 +10,7 @@ import { useAppearance } from "./providers";
 import { SiteSearch } from "./site-search";
 import { SiteLink as Link } from "./site-link";
 import { FooterMosaicLoader } from "./footer-mosaic-loader";
+import { CookieNotice } from "./cookie-notice";
 export function Brand() {
   return (
     <Link href="/" className="brand" aria-label="Vantor home">
@@ -91,6 +92,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </footer>
       <FooterMosaicLoader dark={dark} />
+      <CookieNotice />
     </div>
   );
 }
