@@ -74,6 +74,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <nav aria-label="Footer navigation">
             <Link href="/terms">Terms of Service</Link>
             <Link href="/privacy">Privacy Policy</Link>
+            <Link href="/sitemap.xml">Sitemap</Link>
             <Link href="/settings">Preferences</Link>
             <Button
               component={Link}
