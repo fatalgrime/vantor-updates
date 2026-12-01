@@ -1,0 +1,1 @@
+ALTER TABLE "announcements" ADD COLUMN "dismissible" boolean DEFAULT false NOT NULL;

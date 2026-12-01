@@ -1,0 +1,1 @@
+ALTER TABLE "discord_log_queue" ADD COLUMN "actor_id" text;
