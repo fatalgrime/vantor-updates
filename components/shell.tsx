@@ -69,6 +69,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <main id="main" tabIndex={-1}>
         {children}
       </main>
+      <CookieNotice />
       <footer className="footer">
         <Brand />
         <div>
@@ -92,7 +93,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </footer>
       <FooterMosaicLoader dark={dark} />
-      <CookieNotice />
     </div>
   );
 }

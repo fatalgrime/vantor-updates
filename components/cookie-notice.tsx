@@ -15,27 +15,27 @@ export function CookieNotice() {
       // Show the notice if browser storage is unavailable.
     }
 
-    const timer = setTimeout(() => {
-      try {
-        localStorage.setItem(noticeKey, "true");
-      } catch {
-        // The notice can still be dismissed for this visit.
-      }
-      setVisible(true);
-    }, 3000);
-
-    return () => clearTimeout(timer);
+    setVisible(true);
   }, []);
 
   if (!visible) return null;
 
+  function dismiss() {
+    try {
+      localStorage.setItem(noticeKey, "true");
+    } catch {
+      // The notice can still be dismissed for this visit.
+    }
+    setVisible(false);
+  }
+
   return (
-    <aside className="cookie-notice" aria-label="Cookie notice" role="status">
+    <aside className="cookie-notice" aria-label="Cookie notice">
       <p>
         We use essential sign-in cookies and browser storage for site
         preferences. See our <Link href="/privacy">Privacy Policy</Link>.
       </p>
-      <button type="button" onClick={() => setVisible(false)}>
+      <button type="button" onClick={dismiss}>
         Got it
       </button>
     </aside>

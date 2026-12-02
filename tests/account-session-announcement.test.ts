@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { AnnouncementBanners } from "../components/announcement-banners";
 import {
   announcementDismissal,
   announcementType,
@@ -69,4 +72,33 @@ test("new announcement revision replaces its prior dismissal while old dismissal
   assert.notEqual(original.version, changed.version);
   assert.match(original.oldKey ?? "", /^vantor-announcement:a:/);
   assert.equal(changed.oldKey, null);
+});
+
+test("dismissible announcements wait for browser storage before appearing", () => {
+  const announcement = {
+    id: "first",
+    title: "Dismissible notice",
+    message: "Announcement content",
+    type: "information",
+    linkLabel: null,
+    linkUrl: null,
+    publishedAt: new Date("2026-11-30T17:00:00Z"),
+    dismissalRevision: 0,
+    dismissible: true,
+  };
+  const render = (items: (typeof announcement)[]) =>
+    renderToStaticMarkup(createElement(AnnouncementBanners, { items }));
+
+  assert.equal(render([announcement]), "");
+  const mixed = render([
+    announcement,
+    {
+      ...announcement,
+      id: "second",
+      title: "Required notice",
+      dismissible: false,
+    },
+  ]);
+  assert.match(mixed, /Required notice/);
+  assert.doesNotMatch(mixed, /Dismissible notice/);
 });

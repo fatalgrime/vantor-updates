@@ -58,16 +58,24 @@ export function Providers({ children }: { children: React.ReactNode }) {
             defaultProps: { slotProps: { paper: { elevation: 0 } } },
             styleOverrides: {
               paper: ({ theme }) => ({
+                "--dialog-gutter": "24px",
                 border: `1px solid ${theme.palette.divider}`,
                 borderRadius: 12,
                 boxShadow: theme.shadows[8],
-                "& > .MuiDialogTitle-root + .MuiDialogContent-root, & > .MuiDialogTitle-root + form > .MuiDialogContent-root":
-                  {
-                    paddingTop: 12,
-                  },
+                "& > form:has(> .MuiDialogContent-root)": {
+                  display: "flex",
+                  flexDirection: "column",
+                  minHeight: 0,
+                },
                 [theme.breakpoints.down("sm")]: {
-                  margin: 16,
-                  "&.MuiDialog-paperFullWidth": { width: "calc(100% - 32px)" },
+                  "--dialog-gutter": "16px",
+                  "&:not(.MuiDialog-paperFullScreen)": {
+                    margin: 12,
+                    maxHeight: "calc(100% - 24px)",
+                    "&.MuiDialog-paperFullWidth": {
+                      width: "calc(100% - 24px)",
+                    },
+                  },
                 },
               }),
             },
@@ -75,7 +83,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           MuiDialogTitle: {
             styleOverrides: {
               root: {
-                padding: "18px 20px 0",
+                padding: "18px var(--dialog-gutter) 0",
                 fontSize: "1.125rem",
                 fontWeight: 650,
                 lineHeight: 1.4,
@@ -85,15 +93,19 @@ export function Providers({ children }: { children: React.ReactNode }) {
           MuiDialogContent: {
             styleOverrides: {
               root: {
-                padding: "16px 20px",
+                padding: "16px var(--dialog-gutter)",
+                minHeight: 0,
                 "& > p:first-child": { marginTop: 0 },
+                "& > p:last-child": { marginBottom: 0 },
+                ".MuiDialogTitle-root + &": { paddingTop: 16 },
               },
             },
           },
           MuiDialogActions: {
             styleOverrides: {
               root: ({ theme }) => ({
-                padding: "10px 20px",
+                padding: "10px var(--dialog-gutter)",
+                flexShrink: 0,
                 borderTop: `1px solid ${theme.palette.divider}`,
                 flexWrap: "wrap",
                 gap: 8,

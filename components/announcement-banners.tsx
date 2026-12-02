@@ -10,7 +10,7 @@ import {
   StarOutline,
   WarningAmberRounded,
 } from "@mui/icons-material";
-import { Button, Collapse, IconButton, useMediaQuery } from "@mui/material";
+import { Button, IconButton } from "@mui/material";
 import {
   announcementDismissal,
   announcementType,
@@ -41,7 +41,6 @@ const icons = {
 };
 
 export function AnnouncementBanners({ items }: { items: Banner[] }) {
-  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [dismissed, setDismissed] = useState<Record<string, string>>({});
   const [dismissalsLoaded, setDismissalsLoaded] = useState(false);
 
@@ -69,13 +68,22 @@ export function AnnouncementBanners({ items }: { items: Banner[] }) {
     return () => window.removeEventListener("storage", readDismissals);
   }, [items]);
 
+  // Browser storage is unavailable during server rendering. Wait before mounting
+  // dismissible banners so a previously dismissed banner cannot flash on screen.
+  const visible = items.filter((item) => {
+    if (!item.dismissible) return true;
+    const { key, version } = announcementDismissal(item);
+    return dismissalsLoaded && dismissed[key] !== version;
+  });
+  if (!visible.length) return null;
+
   return (
     <aside
       className="site-announcements page-container"
       aria-label="Site announcements"
     >
       <ul>
-        {items.map((item) => {
+        {visible.map((item) => {
           const { key, version } = announcementDismissal(item);
           const type = announcementType(item.type);
           const Icon = icons[type];
@@ -84,13 +92,7 @@ export function AnnouncementBanners({ items }: { items: Banner[] }) {
               ? safeAnnouncementLink(item.linkUrl)
               : null;
           return (
-            <Collapse
-              key={item.id}
-              component="li"
-              in={!item.dismissible || dismissed[key] !== version}
-              unmountOnExit
-              timeout={reduceMotion || !dismissalsLoaded ? 0 : 180}
-            >
+            <li key={item.id}>
               <div className={`announcement-banner announcement-${type}`}>
                 <span className="announcement-symbol">
                   <Icon fontSize="small" />
@@ -138,7 +140,7 @@ export function AnnouncementBanners({ items }: { items: Banner[] }) {
                   </IconButton>
                 )}
               </div>
-            </Collapse>
+            </li>
           );
         })}
       </ul>
