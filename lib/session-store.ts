@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { database } from "./db";
 import { accountSessions, activity, users } from "./schema";
 import { sessionRevocationActions } from "./session-display";
@@ -14,6 +14,7 @@ export function liveAccountSession(
     eq(accountSessions.id, sessionId),
     eq(accountSessions.userId, userId),
     eq(accountSessions.version, version),
+    isNull(accountSessions.endedAt),
     gt(accountSessions.expiresAt, sql`now()`),
   );
 }
@@ -29,6 +30,7 @@ export async function revokeAccountSessions(
     WHERE "id" = ${currentId}
       AND "user_id" = ${users.id}
       AND "version" = ${users.sessionVersion}
+      AND "ended_at" IS NULL
       AND "expires_at" > now()
   )`;
   const change =
@@ -37,11 +39,13 @@ export async function revokeAccountSessions(
         SET "session_version" = "session_version" + 1
         WHERE ${users.id} = ${userId} AND ${users.active} AND ${eligible}
         RETURNING ${users.id}, ${users.sessionVersion}`
-      : sql`DELETE FROM ${accountSessions}
+      : sql`UPDATE ${accountSessions}
+        SET "ended_at" = now(), "end_reason" = ${scope}
         USING ${users}
         WHERE ${users.id} = ${userId} AND ${users.active} AND ${eligible}
           AND ${accountSessions.userId} = ${users.id}
           AND ${accountSessions.version} = ${users.sessionVersion}
+          AND ${accountSessions.endedAt} IS NULL
           AND ${accountSessions.expiresAt} > now()
           AND ${
             scope === "single"
@@ -53,9 +57,12 @@ export async function revokeAccountSessions(
   const cleanup =
     scope === "all"
       ? sql`, removed AS (
-    DELETE FROM ${accountSessions} USING changed
+    UPDATE ${accountSessions}
+    SET "ended_at" = now(), "end_reason" = 'all'
+    FROM changed
     WHERE ${accountSessions.userId} = changed."id"
       AND ${accountSessions.version} < changed."session_version"
+      AND ${accountSessions.endedAt} IS NULL
   )`
       : sql.empty();
   const result = await database().execute(sql`

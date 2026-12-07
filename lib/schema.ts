@@ -67,6 +67,8 @@ export const accountSessions = pgTable(
       .defaultNow()
       .notNull(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    endReason: text("end_reason"),
   },
   (t) => [
     index("account_sessions_user_version_expiry").on(

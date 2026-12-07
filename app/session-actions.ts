@@ -1,6 +1,6 @@
 "use server";
 
-import { and, desc, eq, gt, sql } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { database } from "@/lib/db";
@@ -41,28 +41,44 @@ export async function listSessions(): Promise<ActionResult<SessionSummary[]>> {
         browser: accountSessions.browser,
         os: accountSessions.os,
         country: accountSessions.country,
+        version: accountSessions.version,
         createdAt: accountSessions.createdAt,
         lastActiveAt: accountSessions.lastActiveAt,
+        expiresAt: accountSessions.expiresAt,
+        endedAt: accountSessions.endedAt,
       })
       .from(accountSessions)
-      .where(
-        and(
-          eq(accountSessions.userId, actor.id),
-          eq(accountSessions.version, actor.sessionVersion),
-          gt(accountSessions.expiresAt, sql`now()`),
-        ),
-      )
+      .where(eq(accountSessions.userId, actor.id))
       .orderBy(
         desc(accountSessions.lastActiveAt),
         desc(accountSessions.createdAt),
       );
     return rows
-      .map(({ createdAt, lastActiveAt, ...row }) => ({
-        ...row,
-        current: row.id === actor.sessionId,
-        createdAt: createdAt.toISOString(),
-        lastActiveAt: lastActiveAt.toISOString(),
-      }))
+      .map(
+        ({ createdAt, lastActiveAt, expiresAt, endedAt, version, ...row }) => {
+          const current = row.id === actor.sessionId;
+          const active =
+            version === actor.sessionVersion &&
+            !endedAt &&
+            expiresAt > new Date();
+          const status: SessionSummary["status"] = active
+            ? "active"
+            : endedAt
+              ? "signed_out"
+              : expiresAt <= new Date()
+                ? "expired"
+                : "invalidated";
+          return {
+            ...row,
+            current,
+            active,
+            status,
+            endedAt: endedAt?.toISOString() ?? null,
+            createdAt: createdAt.toISOString(),
+            lastActiveAt: lastActiveAt.toISOString(),
+          };
+        },
+      )
       .sort((a, b) => Number(b.current) - Number(a.current));
   });
 }

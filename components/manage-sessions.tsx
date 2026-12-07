@@ -194,6 +194,19 @@ export function ManageSessions({
                             variant="outlined"
                           />
                         )}
+                        {!item.active && (
+                          <Chip
+                            label={
+                              item.status === "signed_out"
+                                ? "Signed out"
+                                : item.status === "expired"
+                                  ? "Expired"
+                                  : "Invalidated"
+                            }
+                            size="small"
+                            variant="outlined"
+                          />
+                        )}
                       </div>
                       <p className="session-muted">
                         {[item.browser, item.os].filter(Boolean).join(" · ") ||
@@ -223,12 +236,23 @@ export function ManageSessions({
                             </time>
                           </dd>
                         </div>
+                        {item.endedAt && (
+                          <div>
+                            <dt>Ended</dt>
+                            <dd>
+                              <time dateTime={item.endedAt}>
+                                {formatDate.format(new Date(item.endedAt))}
+                              </time>
+                            </dd>
+                          </div>
+                        )}
                       </dl>
                     </div>
                     <Button
                       size="small"
                       startIcon={<LogoutOutlined />}
                       onClick={() => ask({ scope: "single", session: item })}
+                      disabled={!item.active}
                       aria-label={
                         item.current
                           ? "Sign out of this session"
@@ -249,14 +273,16 @@ export function ManageSessions({
           </Button>
           <Button
             onClick={() => ask({ scope: "others" })}
-            disabled={busy || !items?.some((item) => !item.current)}
+            disabled={
+              busy || !items?.some((item) => item.active && !item.current)
+            }
           >
             Sign Out of All Other Sessions
           </Button>
           <Button
             color="error"
             onClick={() => ask({ scope: "all" })}
-            disabled={busy || !items?.length}
+            disabled={busy || !items?.some((item) => item.active)}
           >
             Sign Out of All Sessions
           </Button>

@@ -55,6 +55,9 @@ export function approximateCountry(
 export type SessionSummary = ReturnType<typeof describeDevice> & {
   id: string;
   current: boolean;
+  active: boolean;
+  status: "active" | "signed_out" | "expired" | "invalidated";
+  endedAt: string | null;
   country: string | null;
   createdAt: string;
   lastActiveAt: string;

@@ -5,7 +5,7 @@ import { getServerSession } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
 import { createHash, randomUUID } from "node:crypto";
-import { and, eq, gt, lte, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, lte, sql } from "drizzle-orm";
 import { after } from "next/server";
 import { database } from "./db";
 import { users, memberships, attempts, accountSessions } from "./schema";
@@ -51,6 +51,7 @@ async function sessionAccount(token: { sub?: string; sid?: unknown }) {
       and(
         eq(accountSessions.id, id),
         eq(accountSessions.userId, token.sub),
+        isNull(accountSessions.endedAt),
         gt(accountSessions.expiresAt, sql`now()`),
       ),
     );
@@ -134,29 +135,19 @@ export const authOptions: NextAuthOptions = {
           const sid = randomUUID();
           const db = database();
           const requestHeaders = req.headers ?? {};
-          await db.batch([
-            db
-              .delete(accountSessions)
-              .where(
-                and(
-                  eq(accountSessions.userId, u.id),
-                  lte(accountSessions.expiresAt, sql`now()`),
-                ),
-              ),
-            db.insert(accountSessions).values({
-              id: sessionId(sid),
-              userId: u.id,
-              version: u.sessionVersion,
-              ...describeDevice(requestHeaders["user-agent"] ?? ""),
-              country: approximateCountry(
-                requestHeaders["x-vercel-ip-country"],
-                process.env.VERCEL === "1",
-              ),
-              expiresAt: new Date(
-                Date.now() + (c.remember === "true" ? 30 : 1) * 86400000,
-              ),
-            }),
-          ]);
+          await db.insert(accountSessions).values({
+            id: sessionId(sid),
+            userId: u.id,
+            version: u.sessionVersion,
+            ...describeDevice(requestHeaders["user-agent"] ?? ""),
+            country: approximateCountry(
+              requestHeaders["x-vercel-ip-country"],
+              process.env.VERCEL === "1",
+            ),
+            expiresAt: new Date(
+              Date.now() + (c.remember === "true" ? 30 : 1) * 86400000,
+            ),
+          });
           return {
             id: u.id,
             name: u.name,
