@@ -40,7 +40,7 @@ const deliveryErrors: Record<string, string> = {
 export function DiscordLogsPanel({
   onSaved,
 }: {
-  onSaved: (message: string) => void;
+  onSaved: (message: string, type?: "deletion" | "editing" | "success") => void;
 }) {
   const [status, setStatus] = useState<Status>();
   const [url, setUrl] = useState("");
@@ -85,7 +85,10 @@ export function DiscordLogsPanel({
     void run(async () => {
       await unwrap(saveDiscordWebhook(url));
       setUrl("");
-      onSaved("Discord webhook saved.");
+      onSaved(
+        "Discord webhook saved.",
+        status?.configured ? "editing" : "success",
+      );
     });
   }
 
@@ -239,7 +242,7 @@ export function DiscordLogsPanel({
                 await unwrap(removeDiscordWebhook());
                 setConfirmRemove(false);
                 setUrl("");
-                onSaved("Discord webhook removed.");
+                onSaved("Discord webhook removed.", "deletion");
               })
             }
           >

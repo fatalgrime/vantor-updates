@@ -78,6 +78,13 @@
       "when": 1796026669132,
       "tag": "0010_account_sessions_and_announcement_types",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796027000000,
+      "tag": "0011_company_social_links",
+      "breakpoints": true
     }
   ]
 }

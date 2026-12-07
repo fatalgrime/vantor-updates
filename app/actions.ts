@@ -245,6 +245,20 @@ async function saveCompanyImpl(
       color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
       initials: z.string().trim().min(1).max(3),
       logo: z.string().max(500).nullable(),
+      robloxUrl: z
+        .union([z.url(), z.literal(""), z.null()])
+        .transform((value) => value || null)
+        .refine(
+          (value) => !value || /^https?:\/\//i.test(value),
+          "Enter an http or https URL.",
+        ),
+      discordUrl: z
+        .union([z.url(), z.literal(""), z.null()])
+        .transform((value) => value || null)
+        .refine(
+          (value) => !value || /^https?:\/\//i.test(value),
+          "Enter an http or https URL.",
+        ),
     })
     .parse(input);
   if (!canManage(u.role, !!d.id && u.companyIds.includes(d.id)))

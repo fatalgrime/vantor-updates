@@ -17,6 +17,8 @@ export const companies = pgTable("companies", {
   color: text().notNull(),
   initials: text().notNull(),
   logo: text(),
+  robloxUrl: text("roblox_url"),
+  discordUrl: text("discord_url"),
 });
 export const users = pgTable("users", {
   id: text().primaryKey(),

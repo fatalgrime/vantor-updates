@@ -2887,6 +2887,24 @@ h1 {
     padding: 14px;
   }
 }
+.company-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.company-social-links .MuiButton-root {
+  border-color: var(--company-brand, var(--line));
+  color: var(--company-brand, var(--navy));
+}
+.company-social-links .MuiButton-root:hover {
+  border-color: var(--company-brand, var(--navy));
+  background: color-mix(
+    in srgb,
+    var(--company-brand, var(--navy)) 8%,
+    transparent
+  );
+}
 @container (max-width: 680px) {
   .admin-table,
   .admin-table tbody {

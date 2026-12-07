@@ -29,9 +29,13 @@ import {
   AddRounded,
   EditOutlined,
   DeleteOutline,
+  DeleteForeverRounded,
   LogoutOutlined,
   ImageOutlined,
   CheckCircleOutlineRounded,
+  EditOutlined as EditToastOutlined,
+  ErrorOutlineRounded,
+  InfoOutlined,
   ArticleOutlined,
   BusinessOutlined,
   CampaignOutlined,
@@ -92,7 +96,10 @@ type CompanyForm = {
   color: string;
   initials: string;
   logo: string | null;
+  robloxUrl: string | null;
+  discordUrl: string | null;
 };
+type NoticeType = "deletion" | "editing" | "success" | "information" | "error";
 type StaffForm = {
   id?: string;
   name: string;
@@ -148,14 +155,16 @@ export function Admin({
   const [notice, setNotice] = useState<{
     id: number;
     message: string;
+    type: NoticeType;
     open: boolean;
   } | null>(null);
   const manager = ["super_admin", "company_admin"].includes(user.role);
   const managesAnnouncements = canManageAnnouncements(user.role);
-  function showNotice(message: string) {
+  function showNotice(message: string, type: NoticeType = "success") {
     setNotice((current) => ({
       id: (current?.id ?? 0) + 1,
       message,
+      type,
       open: true,
     }));
   }
@@ -165,12 +174,13 @@ export function Admin({
   async function perform(
     fn: () => Promise<ActionResult<unknown>>,
     message: string,
+    type: NoticeType = "success",
   ) {
     setBusy(true);
     setError("");
     try {
       await unwrap(fn());
-      showNotice(message);
+      showNotice(message, type);
       setCompanyForm(null);
       setStaffForm(null);
       setDeleting(null);
@@ -178,6 +188,10 @@ export function Admin({
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Unable to complete the action.",
+      );
+      showNotice(
+        e instanceof Error ? e.message : "Unable to complete the action.",
+        "error",
       );
     } finally {
       setBusy(false);
@@ -302,7 +316,7 @@ export function Admin({
           onDirtyChange={setUnsavedUpdate}
           onClose={(saved) => {
             setEditing(null);
-            if (saved) showNotice("Update saved.");
+            if (saved) showNotice("Update saved.", "editing");
           }}
         />
       ) : (
@@ -583,6 +597,8 @@ export function Admin({
                             initials: "",
                             color: "#203c78",
                             logo: null,
+                            robloxUrl: null,
+                            discordUrl: null,
                           });
                         }}
                         variant="outlined"
@@ -786,6 +802,7 @@ export function Admin({
                 () =>
                   deleteEntry(deleting.id, deleting.updatedAt.toISOString()),
                 "Update deleted.",
+                "deletion",
               )
             }
           >
@@ -806,7 +823,11 @@ export function Admin({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              perform(() => saveCompany(companyForm), "Company saved.");
+              perform(
+                () => saveCompany(companyForm),
+                "Company saved.",
+                companyForm.id ? "editing" : "success",
+              );
             }}
           >
             <DialogContent className="dialog-fields">
@@ -840,6 +861,31 @@ export function Admin({
                 multiline
                 rows={3}
                 required
+              />
+              <TextField
+                label="Roblox URL"
+                type="url"
+                placeholder="https://www.roblox.com/..."
+                value={companyForm.robloxUrl ?? ""}
+                onChange={(e) =>
+                  setCompanyForm({
+                    ...companyForm,
+                    robloxUrl: e.target.value || null,
+                  })
+                }
+                helperText="Shown below the changelog description when provided."
+              />
+              <TextField
+                label="Discord URL"
+                type="url"
+                placeholder="https://discord.gg/..."
+                value={companyForm.discordUrl ?? ""}
+                onChange={(e) =>
+                  setCompanyForm({
+                    ...companyForm,
+                    discordUrl: e.target.value || null,
+                  })
+                }
               />
               <TextField
                 label="Initials (up to 3 characters)"
@@ -948,7 +994,11 @@ export function Admin({
                 setError("Passwords do not match.");
                 return;
               }
-              perform(() => saveStaff(staffForm), "Staff account saved.");
+              perform(
+                () => saveStaff(staffForm),
+                "Staff account saved.",
+                staffForm.id ? "editing" : "success",
+              );
             }}
           >
             <DialogContent className="dialog-fields">
@@ -1103,9 +1153,29 @@ export function Admin({
       >
         <Alert
           role="status"
-          severity="success"
+          severity={
+            notice?.type === "error" || notice?.type === "deletion"
+              ? "error"
+              : notice?.type === "editing"
+                ? "warning"
+                : notice?.type === "information"
+                  ? "info"
+                  : "success"
+          }
           variant="outlined"
-          icon={<CheckCircleOutlineRounded fontSize="small" />}
+          icon={
+            notice?.type === "deletion" ? (
+              <DeleteForeverRounded fontSize="small" />
+            ) : notice?.type === "editing" ? (
+              <EditToastOutlined fontSize="small" />
+            ) : notice?.type === "information" ? (
+              <InfoOutlined fontSize="small" />
+            ) : notice?.type === "error" ? (
+              <ErrorOutlineRounded fontSize="small" />
+            ) : (
+              <CheckCircleOutlineRounded fontSize="small" />
+            )
+          }
           onClose={dismissNotice}
           closeText="Dismiss notification"
           sx={{
@@ -1114,6 +1184,13 @@ export function Admin({
             boxShadow: 2,
             alignItems: "center",
             overflowWrap: "anywhere",
+            ...(notice?.type === "information"
+              ? {
+                  borderColor: "#94a3b8",
+                  color: "#475569",
+                  "& .MuiAlert-icon": { color: "#64748b" },
+                }
+              : {}),
           }}
         >
           {notice?.message}

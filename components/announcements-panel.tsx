@@ -40,7 +40,7 @@ export function AnnouncementsPanel({
   onSaved,
 }: {
   announcements: Announcement[];
-  onSaved: (message: string) => void;
+  onSaved: (message: string, type?: "deletion" | "editing" | "success") => void;
 }) {
   const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [dialog, setDialog] = useState<
@@ -73,7 +73,7 @@ export function AnnouncementsPanel({
     try {
       if (dialog.mode === "remove") {
         await unwrap(removeAnnouncement(target));
-        onSaved("Announcement removed.");
+        onSaved("Announcement removed.", "deletion");
       } else {
         await unwrap(
           saveAnnouncement({
@@ -95,6 +95,7 @@ export function AnnouncementsPanel({
             : dialog.item?.publishedAt
               ? "Announcement moved to drafts."
               : "Draft saved.",
+          dialog.item ? "editing" : "success",
         );
       }
       close();

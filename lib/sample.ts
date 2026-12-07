@@ -9,6 +9,8 @@ export const sampleCompanies: Company[] = [
     description:
       "Growing better connections between farms, food, and communities.",
     logo: null,
+    robloxUrl: null,
+    discordUrl: null,
   },
   {
     id: "cedar-valley",
@@ -18,6 +20,8 @@ export const sampleCompanies: Company[] = [
     color: "#5274bc",
     description: "Building a brighter future for every student, every day.",
     logo: null,
+    robloxUrl: null,
+    discordUrl: null,
   },
   {
     id: "faremart",
@@ -27,6 +31,8 @@ export const sampleCompanies: Company[] = [
     color: "#c48539",
     description: "Everyday essentials. A more thoughtful shopping experience.",
     logo: null,
+    robloxUrl: null,
+    discordUrl: null,
   },
   {
     id: "summit-jump",
@@ -36,6 +42,8 @@ export const sampleCompanies: Company[] = [
     color: "#8a65bb",
     description: "More movement, more adventure, more moments together.",
     logo: null,
+    robloxUrl: null,
+    discordUrl: null,
   },
   {
     id: "vantor-forum",
@@ -45,6 +53,8 @@ export const sampleCompanies: Company[] = [
     color: "#387eac",
     description: "A shared space for ideas, conversations, and community.",
     logo: null,
+    robloxUrl: null,
+    discordUrl: null,
   },
 ];
 const content = [

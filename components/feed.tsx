@@ -10,7 +10,9 @@ import { SiteLink as Link } from "@/components/site-link";
 import { Button, TextField, InputAdornment, MenuItem } from "@mui/material";
 import {
   ArrowBackRounded,
+  ForumOutlined,
   SearchRounded,
+  SportsEsportsOutlined,
   ChevronRightRounded,
 } from "@mui/icons-material";
 import type { Company } from "@/lib/schema";
@@ -166,6 +168,39 @@ export function Feed({
           {company?.description ??
             "The latest announcements, features, and improvements across Vantor companies."}
         </p>
+        {company && (company.robloxUrl || company.discordUrl) && (
+          <div
+            className="company-social-links"
+            aria-label={`${company.name} social links`}
+          >
+            {company.robloxUrl && (
+              <Button
+                component="a"
+                href={company.robloxUrl}
+                target="_blank"
+                rel="noreferrer"
+                variant="outlined"
+                size="small"
+                startIcon={<SportsEsportsOutlined />}
+              >
+                Roblox
+              </Button>
+            )}
+            {company.discordUrl && (
+              <Button
+                component="a"
+                href={company.discordUrl}
+                target="_blank"
+                rel="noreferrer"
+                variant="outlined"
+                size="small"
+                startIcon={<ForumOutlined />}
+              >
+                Discord
+              </Button>
+            )}
+          </div>
+        )}
       </section>
       {demo && (
         <p className="demo-notice">
